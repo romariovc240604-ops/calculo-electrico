@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -6,12 +7,16 @@ import io
 from datetime import date
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Inches
 
 st.set_page_config(
-    page_title="Sistema Integral Eléctrico PRO - Domiciliario, Industrial y Diagnóstico",
+    page_title="Sistema Integral de Diseño Eléctrico PRO",
     page_icon="⚡",
     layout="wide"
 )
+
+# Ruta absoluta para que siempre encuentre el logo en la misma carpeta del script
+LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo_rv.png")
 
 # --- INICIALIZACIÓN DE MEMORIA DE SESIÓN ---
 if "pagina" not in st.session_state:
@@ -40,8 +45,20 @@ def ir_a(nombre_pagina):
     st.session_state.pagina = nombre_pagina
 
 # --- FUNCIÓN PARA GENERAR ARCHIVO WORD (.DOCX) DEL PROYECTO ---
-def generar_word_bytes(nombre_proy="Proyecto Eléctrico", propietario="Cliente", ubicacion="Perú", responsable="Ing. Mecánico Electricista", cip="CIP N° 000000"):
+def generar_word_bytes(
+    nombre_proy="Proyecto Eléctrico",
+    propietario="Cliente",
+    ubicacion="Perú",
+    responsable="Ing. Mecánico Eléctrico",
+    cip="CIP N° 000000"
+):
     doc = Document()
+
+    if os.path.exists(LOGO_PATH):
+        p_logo = doc.add_paragraph()
+        p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_logo.add_run().add_picture(LOGO_PATH, width=Inches(1.9))
+
     titulo = doc.add_heading(f"MEMORIA DESCRIPTIVA — {nombre_proy}", level=1)
     titulo.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
@@ -73,7 +90,6 @@ def generar_word_bytes(nombre_proy="Proyecto Eléctrico", propietario="Cliente",
     else:
         doc.add_paragraph("Pendiente de calcular en la pestaña de Máxima Demanda.")
 
-    # --- CUADRO DE CARGAS EN WORD ---
     cuadro_cargas = mem.get("cuadro_cargas", [])
     if cuadro_cargas:
         doc.add_heading("Cuadro de Cargas", level=3)
@@ -152,6 +168,12 @@ def generar_word_bytes(nombre_proy="Proyecto Eléctrico", propietario="Cliente",
 # --- FUNCIÓN PARA GENERAR INFORME DE AUDITORÍA EN WORD (.DOCX) ---
 def generar_informe_auditoria_docx(proyecto, items_evaluados):
     doc = Document()
+
+    if os.path.exists(LOGO_PATH):
+        p_logo = doc.add_paragraph()
+        p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_logo.add_run().add_picture(LOGO_PATH, width=Inches(1.8))
+
     t = doc.add_heading("INFORME DE INSPECCIÓN Y AUDITORÍA ELÉCTRICA", level=1)
     t.alignment = WD_ALIGN_PARAGRAPH.CENTER
     doc.add_paragraph(f"Proyecto / Lugar: {proyecto}   |   Fecha: {date.today()}")
@@ -182,10 +204,10 @@ def generar_informe_auditoria_docx(proyecto, items_evaluados):
 st.markdown(
     '<style>'
     '.stApp { background-color: #0B1120; }'
-    '.hero-banner { display:flex; align-items:center; justify-content:space-between; gap:20px; background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #92400E 100%); padding: 22px 30px; border-radius: 18px; border: 1px solid #F59E0B66; margin-bottom: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); flex-wrap:wrap; }'
+    '.hero-banner { display:flex; align-items:center; justify-content:space-between; gap:20px; background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #0369A1 100%); padding: 22px 30px; border-radius: 18px; border: 1px solid #38BDF866; margin-bottom: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); flex-wrap:wrap; }'
     '.hero-title { color: #FFFFFF; font-size: 2.0rem; font-weight: 800; margin: 0; letter-spacing: -0.5px; line-height: 1.2; }'
     '.hero-sub { color: #E2E8F0; font-size: 0.96rem; margin-top: 8px; margin-bottom: 12px; }'
-    '.hero-badge { display: inline-block; background: linear-gradient(90deg, #F59E0B, #FBBF24); color: #0F172A; font-weight: 800; padding: 5px 14px; border-radius: 999px; font-size: 0.85rem; }'
+    '.hero-badge { display: inline-block; background: linear-gradient(90deg, #38BDF8, #0EA5E9); color: #0F172A; font-weight: 800; padding: 5px 14px; border-radius: 999px; font-size: 0.85rem; }'
     '.sector-card { background: linear-gradient(180deg, #161F33 0%, #0F172A 100%); border: 1px solid #334155; border-top: 5px solid #F59E0B; border-radius: 16px; padding: 22px; margin-bottom: 12px; min-height: 340px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }'
     '.sector-card-ind { background: linear-gradient(180deg, #161F33 0%, #0F172A 100%); border: 1px solid #334155; border-top: 5px solid #38BDF8; border-radius: 16px; padding: 22px; margin-bottom: 12px; min-height: 340px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }'
     '.sector-card-help { background: linear-gradient(180deg, #161F33 0%, #0F172A 100%); border: 1px solid #334155; border-top: 5px solid #22C55E; border-radius: 16px; padding: 22px; margin-bottom: 12px; min-height: 340px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }'
@@ -193,26 +215,26 @@ st.markdown(
     '.sector-card-ind h3 { color: #38BDF8; margin: 8px 0 10px 0; font-size: 1.25rem; font-weight: 800; min-height: 44px; }'
     '.sector-card-help h3 { color: #4ADE80; margin: 8px 0 10px 0; font-size: 1.25rem; font-weight: 800; min-height: 44px; }'
     '.sector-card p, .sector-card-ind p, .sector-card-help p { color: #CBD5E1; margin: 0; font-size: 0.90rem; line-height: 1.55; }'
-    'div[data-testid="metric-container"] { background: linear-gradient(180deg, #161F33 0%, #111827 100%); border: 1px solid #334155; padding: 14px 16px; border-radius: 14px; border-left: 5px solid #F59E0B; }'
+    'div[data-testid="metric-container"] { background: linear-gradient(180deg, #161F33 0%, #111827 100%); border: 1px solid #334155; padding: 14px 16px; border-radius: 14px; border-left: 5px solid #38BDF8; }'
     'div[data-testid="metric-container"] label { color: #CBD5E1 !important; font-weight: 600 !important; font-size: 0.88rem !important; }'
     'div[data-testid="metric-container"] div[data-testid="stMetricValue"] { color: #F8FAFC !important; font-size: 1.4rem !important; font-weight: 800 !important; }'
     '.stTabs [data-baseweb="tab-list"] { gap: 6px; flex-wrap: wrap; }'
     '.stTabs [data-baseweb="tab"] { background-color: #161F33; border-radius: 10px 10px 0 0; padding: 9px 14px; color: #CBD5E1; font-weight: 600; border: 1px solid #334155; }'
-    '.stTabs [aria-selected="true"] { background-color: #F59E0B !important; color: #0F172A !important; font-weight: 800 !important; }'
+    '.stTabs [aria-selected="true"] { background-color: #38BDF8 !important; color: #0F172A !important; font-weight: 800 !important; }'
     '</style>'
     '<div class="hero-banner">'
     '<div style="flex:1; min-width:260px;">'
     '<p class="hero-title">⚡ Sistema Integral de Diseño Eléctrico PRO</p>'
     '<p class="hero-sub">CNE-Utilización • EM.010 • Cálculo, Fórmulas Abiertas Paso a Paso, Diagnóstico y Auditoría</p>'
-    '<span class="hero-badge">⚙️ Ingeniería Mecánica Eléctrica</span>'
+    '<span class="hero-badge">⚙️ Ingeniería Mecánica Eléctrica • CNE / EM.010</span>'
     '</div>'
     '<div>'
     '<svg width="150" height="100" viewBox="0 0 160 105" xmlns="http://www.w3.org/2000/svg">'
-    '<circle cx="58" cy="52" r="34" fill="none" stroke="#F59E0B" stroke-width="5" stroke-dasharray="10,7"/>'
-    '<circle cx="58" cy="52" r="24" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>'
-    '<polygon points="62,32 45,55 57,55 53,73 72,49 60,49" fill="#FACC15" stroke="#FFFFFF" stroke-width="1"/>'
-    '<circle cx="112" cy="34" r="18" fill="none" stroke="#38BDF8" stroke-width="4" stroke-dasharray="7,5"/>'
-    '<circle cx="112" cy="34" r="8" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>'
+    '<circle cx="58" cy="52" r="34" fill="none" stroke="#38BDF8" stroke-width="5" stroke-dasharray="10,7"/>'
+    '<circle cx="58" cy="52" r="24" fill="#0F172A" stroke="#F59E0B" stroke-width="2.5"/>'
+    '<polygon points="62,32 45,55 57,55 53,73 72,49 60,49" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1"/>'
+    '<circle cx="112" cy="34" r="18" fill="none" stroke="#F59E0B" stroke-width="4" stroke-dasharray="7,5"/>'
+    '<circle cx="112" cy="34" r="8" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>'
     '<path d="M 94 78 Q 104 60, 114 78 T 134 78 T 154 78" fill="none" stroke="#22C55E" stroke-width="2.8" stroke-linecap="round"/>'
     '</svg>'
     '</div>'
@@ -220,17 +242,14 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# --- BARRA LATERAL ---
+# --- BARRA LATERAL CON LOGO (SIN NOMBRE) ---
 with st.sidebar:
+    if os.path.exists(LOGO_PATH):
+        st.image(LOGO_PATH, use_container_width=True)
     st.markdown(
-        '<div style="text-align:center; padding:16px; background:linear-gradient(180deg,#161F33,#0F172A); border-radius:16px; border:1px solid #334155;">'
-        '<svg width="78" height="78" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'
-        '<circle cx="50" cy="50" r="38" fill="none" stroke="#F59E0B" stroke-width="7" stroke-dasharray="11,8"/>'
-        '<circle cx="50" cy="50" r="28" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>'
-        '<polygon points="54,28 36,52 49,52 45,72 65,46 52,46" fill="#FACC15" stroke="#FFFFFF" stroke-width="1.2"/>'
-        '</svg>'
-        '<h3 style="margin:6px 0 2px 0; color:#FBBF24; font-weight:800;">Ing. Mecánica Eléctrica</h3>'
-        '<p style="font-size:0.82rem; color:#CBD5E1; margin:0;">CNE-Utilización • EM.010</p>'
+        '<div style="text-align:center; padding:8px; background:linear-gradient(180deg,#161F33,#0F172A); border-radius:12px; border:1px solid #334155;">'
+        '<p style="font-size:0.88rem; color:#38BDF8; font-weight:700; margin:0;">Ing. Mecánico Eléctrico</p>'
+        '<p style="font-size:0.78rem; color:#CBD5E1; margin:2px 0 0 0;">CNE-Utilización • EM.010</p>'
         '</div>',
         unsafe_allow_html=True
     )
@@ -520,7 +539,7 @@ elif st.session_state.pagina == "Domiciliario":
         "📄 6. Memoria Descriptiva"
     ))
 
-    # --- 1. ILUMINACIÓN (AMBIENTE ÚNICO O EDIFICIO COMPLETO) ---
+    # --- 1. ILUMINACIÓN ---
     with t_ilum:
         modo_lum = st.radio(
             "¿Qué deseas calcular?",
@@ -700,7 +719,6 @@ elif st.session_state.pagina == "Domiciliario":
             df_res_lum_ed = pd.DataFrame(resumen_edif_lum)
             st.dataframe(df_res_lum_ed, use_container_width=True, hide_index=True)
 
-            # --- FÓRMULAS PASO A PASO (EJEMPLO CON EL PRIMER AMBIENTE DEL EDIFICIO) ---
             with st.expander("📐 Fórmulas y Cálculos Paso a Paso (Método de los Lúmenes)", expanded=True):
                 st.markdown("Para cada ambiente de la tabla se aplican las siguientes fórmulas (mostrando el **primer ambiente** como ejemplo de verificación):")
                 if detalle_edif_lum:
@@ -717,7 +735,6 @@ elif st.session_state.pagina == "Domiciliario":
                     st.latex(r"N = \left\lceil \frac{\Phi_T}{\Phi_L} \right\rceil")
                     st.latex(r"E_{real} = \frac{N_{inst} \cdot \Phi_L \cdot C_u \cdot F_m}{S}")
 
-            # --- TABLAS NORMATIVAS DE REFERENCIA (EM.010 / MÉTODO DE LOS LÚMENES) ---
             with st.expander("📋 Tablas Normativas de Referencia (EM.010 • Cu • Fm)", expanded=False):
                 st.markdown("**1. Niveles de Iluminancia Recomendados ($E_m$ en Lux — Norma EM.010 / RNE)**")
                 df_em010 = pd.DataFrame([
@@ -758,7 +775,7 @@ elif st.session_state.pagina == "Domiciliario":
                 st.session_state.pot_alumbrado_w = float(total_w_edif)
                 st.toast(f"Potencia total ({total_w_edif:,.0f} W) enviada a C-1 Luminarias.", icon="🏢")
 
-    # --- 2. MÁXIMA DEMANDA (CUADRO DE CARGAS POR PISO EN EDIFICIO) ---
+    # --- 2. MÁXIMA DEMANDA ---
     with t_md:
         op1 = "1. Cuadro de Cargas: Cargas realmente a instalarse"
         op2 = "2. Vivienda Unifamiliar por Área Techada (Regla 050-200)"
@@ -814,8 +831,6 @@ elif st.session_state.pagina == "Domiciliario":
             st.session_state.n_pisos_edif = int(n_deptos)
 
             st.markdown("#### 📋 Cuadro de Cargas Independiente por Piso (Formato CNE / Regla 050-200)")
-            st.caption("Abre cada piso para editar su área techada, lavadora, calentador, cocina y F.S. Se genera el cuadro de cargas exacto para cada uno.")
-
             md_pisos_dict = {}
             resumen_edif = []
             todos_cuadros = []
@@ -938,7 +953,7 @@ elif st.session_state.pagina == "Domiciliario":
                 "md_por_piso_kw": st.session_state.md_pisos_dict,
                 "servicios_generales_w": round(md_sg_tot_w, 0)
             }
-            st.info(f"🏢 Seleccionaste **Edificio / Multifamiliar de {st.session_state.n_pisos_edif} pisos**: cada piso tiene su propia **M.D. independiente**. En **3. Conductores** y **4. Protecciones / Unifilar** cada piso jalará automáticamente **su propia M.D.**, su medidor, su alimentador, su tablero y sus cargas especiales.")
+            st.info(f"🏢 Seleccionaste **Edificio / Multifamiliar de {st.session_state.n_pisos_edif} pisos**: cada piso tiene su propia **M.D. independiente**.")
 
         if "1. Cuadro" not in met_md and "3. Edificio" not in met_md and st.session_state.memoria_datos.get("cuadro_cargas"):
             st.markdown("**📋 Cuadro de Cargas Generado**")
@@ -946,19 +961,19 @@ elif st.session_state.pagina == "Domiciliario":
 
         if df_grafico is not None:
             st.markdown("**📊 Distribución Gráfica de Cargas**")
-            st.bar_chart(df_grafico, color="#F59E0B")
+            st.bar_chart(df_grafico, color="#38BDF8")
 
         if st.button("➡️ Enviar Máxima Demanda a Conductores", type="primary"):
             st.session_state.md_total_kw = float(md_tot_kw)
             st.toast("Datos actualizados en la pestaña 3. Conductores.", icon="📊")
 
-    # --- 3. CONDUCTORES (TODO POR PISO SI ES EDIFICIO, FÓRMULAS ABIERTAS EN PISO 1) ---
+    # --- 3. CONDUCTORES ---
     with t_cond:
         sa, sl, stc, stab = st.tabs(("Alimentador Principal", "C-1 Luminarias", "C-2 Tomacorrientes", "📋 Tablas Normativas"))
         with sa:
             if st.session_state.tipo_edificacion == "Edificio":
                 n_pisos_c = st.session_state.n_pisos_edif
-                st.info(f"🏢 **Edificio / Multifamiliar ({n_pisos_c} pisos):** El cálculo del alimentador se hace **por cada piso/departamento con su propia M.D. independiente**. En el **Piso 1** se muestran las fórmulas abiertas como ejemplo.")
+                st.info(f"🏢 **Edificio / Multifamiliar ({n_pisos_c} pisos):** El cálculo del alimentador se hace **por cada piso/departamento con su propia M.D. independiente**.")
 
                 fc1, fc2, fc3 = st.columns(3)
                 sis_edif = fc1.selectbox("Sistema por Piso", ("Monofásico 220V", "Trifásico 220V", "Trifásico 380V"), key="edif_sis")
@@ -1022,7 +1037,7 @@ elif st.session_state.pagina == "Domiciliario":
         with sl:
             if st.session_state.tipo_edificacion == "Edificio":
                 n_pisos_l = st.session_state.n_pisos_edif
-                st.info(f"🏢 **Edificio ({n_pisos_l} pisos):** Cálculo independiente de **C-1 Luminarias** por piso. En el **Piso 1** se muestran las fórmulas abiertas como ejemplo.")
+                st.info(f"🏢 **Edificio ({n_pisos_l} pisos):** Cálculo independiente de **C-1 Luminarias** por piso.")
                 res_c1_pisos = []
                 for p in range(1, n_pisos_l + 1):
                     es_ej = (p == 1)
@@ -1069,7 +1084,7 @@ elif st.session_state.pagina == "Domiciliario":
         with stc:
             if st.session_state.tipo_edificacion == "Edificio":
                 n_pisos_t = st.session_state.n_pisos_edif
-                st.info(f"🏢 **Edificio ({n_pisos_t} pisos):** Cálculo independiente de **C-2 Tomacorrientes** por piso. En el **Piso 1** se muestran las fórmulas abiertas como ejemplo.")
+                st.info(f"🏢 **Edificio ({n_pisos_t} pisos):** Cálculo independiente de **C-2 Tomacorrientes** por piso.")
                 res_c2_pisos = []
                 for p in range(1, n_pisos_t + 1):
                     es_ej = (p == 1)
@@ -1119,7 +1134,7 @@ elif st.session_state.pagina == "Domiciliario":
             st.markdown("**Límites Máximos de Caída de Tensión (CNE-Utilización)**")
             st.dataframe(df_lim_dv, use_container_width=True, hide_index=True)
 
-    # --- 4. PROTECCIONES, MEDIDORES, TABLEROS, CARGAS ESPECIALES POR PISO Y UNIFILAR DINÁMICO ---
+    # --- 4. PROTECCIONES, MEDIDORES, TABLEROS, CARGAS ESPECIALES Y UNIFILAR ---
     with t_prot:
         es_edif = st.session_state.tipo_edificacion == "Edificio"
         n_pisos = st.session_state.n_pisos_edif if es_edif else 1
@@ -1131,12 +1146,11 @@ elif st.session_state.pagina == "Domiciliario":
             st.success(
                 "🏠 **Modo Activo: VIVIENDA UNIFAMILIAR** *(seleccionado en 2. Máxima Demanda)*\n\n"
                 "- **1 solo Medidor (`kWh`)** → **1 Tablero General (`TG`)**\n"
-                "- **1 solo Interruptor Diferencial (ID) general** (`2x40 A / 30 mA` o superior según tu ITM general) que protege a **todos los circuitos**."
+                "- **1 solo Interruptor Diferencial (ID) general** (`2x40 A / 30 mA` o superior según tu ITM general)."
             )
         else:
             st.info(
-                f"🏢 **Modo Activo: EDIFICIO / MULTIFAMILIAR de {n_pisos} pisos/departamentos** *(sincronizado desde 2. Máxima Demanda)*\n\n"
-                f"Configura primero las **Cargas Especiales de cada piso** abajo y verás cómo la tabla de **Tableros por Piso (`TD-1` a `TD-{n_pisos}`)** se actualiza automáticamente con `C-3`, `C-4`, `C-5`... y sus **secciones de cable e ITM reales**."
+                f"🏢 **Modo Activo: EDIFICIO / MULTIFAMILIAR de {n_pisos} pisos/departamentos** *(sincronizado desde 2. Máxima Demanda)*"
             )
 
         def calc_esp(nombre, pot_w, volt, es_3f, fp, ef, tipo_carga, long_m, aisl_sel, icu_sel, sec_min=2.5, abrir_formulas=False):
@@ -1203,9 +1217,7 @@ elif st.session_state.pagina == "Domiciliario":
                                 aisl_p, icu_p, 4.0, abrir_formulas=es_ej
                             )
                             if r:
-                                lista_esp.append(r)
-                                esp_por_piso[p].append(r)
-
+                                lista_esp.append(r); esp_por_piso[p].append(r)
                     if inc_bomba_p:
                         with st.expander(f"💧 Piso {p} — Bomba de agua / Electrobomba", expanded=False):
                             c1b, c2b, c3b, c4b = st.columns(4)
@@ -1219,9 +1231,7 @@ elif st.session_state.pagina == "Domiciliario":
                                 aisl_p, icu_p, 2.5, abrir_formulas=es_ej
                             )
                             if r:
-                                lista_esp.append(r)
-                                esp_por_piso[p].append(r)
-
+                                lista_esp.append(r); esp_por_piso[p].append(r)
                     if inc_terma_p:
                         with st.expander(f"🔥 Piso {p} — Terma eléctrica", expanded=False):
                             c1t, c2t, c3t = st.columns(3)
@@ -1234,9 +1244,7 @@ elif st.session_state.pagina == "Domiciliario":
                                 aisl_p, icu_p, 2.5, abrir_formulas=es_ej
                             )
                             if r:
-                                lista_esp.append(r)
-                                esp_por_piso[p].append(r)
-
+                                lista_esp.append(r); esp_por_piso[p].append(r)
                     if inc_cocina_p:
                         with st.expander(f"🍳 Piso {p} — Cocina eléctrica / Inducción", expanded=False):
                             c1c, c2c, c3c = st.columns(3)
@@ -1249,9 +1257,7 @@ elif st.session_state.pagina == "Domiciliario":
                                 aisl_p, icu_p, 4.0, abrir_formulas=es_ej
                             )
                             if r:
-                                lista_esp.append(r)
-                                esp_por_piso[p].append(r)
-
+                                lista_esp.append(r); esp_por_piso[p].append(r)
                     if inc_aa_p:
                         with st.expander(f"❄️ Piso {p} — Aire acondicionado", expanded=False):
                             c1a, c2a, c3a = st.columns(3)
@@ -1264,8 +1270,7 @@ elif st.session_state.pagina == "Domiciliario":
                                 aisl_p, icu_p, 2.5, abrir_formulas=es_ej
                             )
                             if r:
-                                lista_esp.append(r)
-                                esp_por_piso[p].append(r)
+                                lista_esp.append(r); esp_por_piso[p].append(r)
 
             st.divider()
             st.markdown("### 🏢 Medidores, Tableros de Distribución y Circuitos Reales por Piso")
@@ -1290,15 +1295,8 @@ elif st.session_state.pagina == "Domiciliario":
                     ]
                     c_idx = 3
                     for eq in esp_por_piso[i]:
-                        filas_td.append({
-                            "Circuito": f"C-{c_idx}",
-                            "Descripción": eq["Equipo"],
-                            "Cable": eq["Cable"],
-                            "ITM": eq["ITM"],
-                            "Diferencial": f"ID TD-{i} (30 mA)"
-                        })
+                        filas_td.append({"Circuito": f"C-{c_idx}", "Descripción": eq["Equipo"], "Cable": eq["Cable"], "ITM": eq["ITM"], "Diferencial": f"ID TD-{i} (30 mA)"})
                         c_idx += 1
-
                     st.dataframe(pd.DataFrame(filas_td), use_container_width=True, hide_index=True)
 
             with st.expander("⚙️ Servicios Generales — Medidor kWh-SG → Tablero TG-SG", expanded=False):
@@ -1358,7 +1356,6 @@ elif st.session_state.pagina == "Domiciliario":
             st.markdown("### 📋 Tabla Resumen General de Cargas Especiales")
             st.dataframe(pd.DataFrame(lista_esp), use_container_width=True, hide_index=True)
 
-        # --- UNIFILAR DINÁMICO ADAPTADO A UNIFAMILIAR O EDIFICIO ---
         lbl_alim = f"ALIM: {alim_info.get('seccion', 'calc.')} | ITM {alim_info.get('itm', '-')}" if isinstance(alim_info, dict) else "ALIM: Por piso"
         lbl_c1 = f"C-1 ALUMBRADO: {c1_info.get('itm', '2x16 A')} | {c1_info.get('seccion', '2.5 mm²')}" if isinstance(c1_info, dict) else "C-1 ALUMBRADO: Por piso"
         lbl_c2 = f"C-2 TOMAS: {c2_info.get('itm', '2x20 A')} | {c2_info.get('seccion', '2.5 mm²')}" if isinstance(c2_info, dict) else "C-2 TOMAS: Por piso"
@@ -1492,9 +1489,9 @@ elif st.session_state.pagina == "Domiciliario":
         mp1, mp2, mp3 = st.columns(3)
         proy_nombre = mp1.text_input("Nombre del Proyecto", "Instalaciones Eléctricas Domiciliarias")
         proy_prop = mp1.text_input("Propietario", "Cliente")
-        proy_ubic = mp2.text_input("Ubicación", "Lima, Perú")
+        proy_ubic = mp2.text_input("Ubicación", "Trujillo, Perú")
         proy_fecha = mp2.text_input("Fecha", str(date.today()))
-        proy_resp = mp3.text_input("Responsable", "Ing. Mecánico Electricista")
+        proy_resp = mp3.text_input("Responsable", "Ing. Mecánico Eléctrico")
         proy_cip = mp3.text_input("CIP / Código", "CIP N° 000000")
 
         st.markdown("### 📋 Cuadro de Cargas del Proyecto")
